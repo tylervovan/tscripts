@@ -20,12 +20,12 @@ To use a profile by default, back up `~/.config/kitty/kitty.conf`, then replace 
 
 ```conf
 # Linux
-    include ~/workspaces/tyler-dotfiles/kitty/kitty-linux.conf
+    include [path to workspace]/tyler-dotfiles/kitty/kitty-linux.conf
 ```
 
 ```conf
 # macOS (adjust the checkout path)
-include ~/workspaces/tyler-dotfiles/kitty/kitty-macos.conf
+include [path to workspace]/tyler-dotfiles/kitty/kitty-macos.conf
 ```
 
 Restart Kitty after changing profiles.
