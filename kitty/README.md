@@ -29,3 +29,7 @@ include [path to workspace]/tyler-dotfiles/kitty/kitty-macos.conf
 ```
 
 Restart Kitty after changing profiles.
+
+## macOS shortcuts
+
+Press **Command+Shift+X** to zoom the focused pane to fill its tab. Press it again to restore the previous split layout. This does not enter macOS fullscreen.
