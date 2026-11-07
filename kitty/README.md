@@ -1,16 +1,16 @@
 # Kitty
 
-`common.conf` sets opacity and layouts. Each OS profile loads it plus its own settings.
+Both profiles preserve Tyler's installed master configuration, including the Chalk theme, font, and Command-key shortcuts. The Linux profile intentionally preserves shortcuts and shell paths without Linux translation. Commented default examples are omitted. Shared settings live in `common.conf`; shortcuts live in the OS-specific files.
 
 ## Architecture
 
 ```text
 kitty-linux.conf
-├── common.conf       # Shared opacity and layouts
-└── linux.conf        # Linux home-directory shortcuts
+├── common.conf       # Shared appearance and behavior; includes linux-theme.conf (Chalk)
+└── linux.conf        # Master shortcuts, without Linux translation
 
 kitty-macos.conf
-├── common.conf       # Shared opacity and layouts
+├── common.conf       # Shared appearance and behavior; includes linux-theme.conf (Chalk)
 └── macos.conf        # macOS shortcuts
 ```
 

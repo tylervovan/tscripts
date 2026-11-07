@@ -12,5 +12,6 @@ Directory:
     ├── kitty-linux.conf
     ├── kitty-macos.conf
     ├── linux.conf
+    ├── linux-theme.conf
     └── macos.conf
 ```
