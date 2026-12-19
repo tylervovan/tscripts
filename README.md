@@ -1,17 +1,6 @@
-# Tyler dotfiles
+# Tyler Scripts
 
-Directory:
+Personal scripts and configuration for macOS, Linux, and VMs.
 
-```text
-.
-├── .gitignore
-├── README.md
-└── kitty/
-    ├── README.md
-    ├── common.conf
-    ├── kitty-linux.conf
-    ├── kitty-macos.conf
-    ├── linux.conf
-    ├── linux-theme.conf
-    └── macos.conf
-```
+- [Remote VS Code](remote-vscode/README.md) opens VM files and folders in VS Code on the Mac when you run `code` in the VM.
+- [Kitty](kitty/README.md) contains the shared appearance settings and platform-specific terminal shortcuts.
