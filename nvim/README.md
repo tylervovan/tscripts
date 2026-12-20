@@ -10,6 +10,16 @@ Use Neovim 0.11.3 or newer. Open Neovim again after applying the config. If the 
 
 This config includes render-markdown.nvim, GitSigns for change markers, Fugitive for `:Git` commands, and OSC 52 clipboard support for terminals such as Kitty. [Neovim clipboard providers](https://neovim.io/doc/user/provider/#clipboard-osc52)
 
+## Quick command reference
+
+The [command reference](tyler-config/binds.md) lists editing keys and commands for Markdown, GitSigns, and Fugitive. `make update-neovim` copies it to your Neovim config directory.
+
+Add this to your shell aliases to open it with `nvimbinds`:
+
+```sh
+alias nvimbinds='nvim -- "${XDG_CONFIG_HOME:-$HOME/.config}/${NVIM_APPNAME:-nvim}/binds.md"'
+```
+
 ## C/C++ tools
 
 From the root of Tyler Scripts on Debian or Ubuntu, run `make cpp-tools` to install the compiler, clangd, CMake, Ninja, and GDB. Run builds in the same environment where the project’s dependencies are installed.

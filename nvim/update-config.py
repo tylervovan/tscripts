@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 SOURCE = Path(__file__).resolve().parent / "tyler-config"
-FILES = ("after/plugin/markdown-injections.lua", "lazy-lock.json", "init.lua")
+FILES = ("after/plugin/markdown-injections.lua", "binds.md", "lazy-lock.json", "init.lua")
 
 
 def main():
