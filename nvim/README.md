@@ -12,9 +12,9 @@ This config includes render-markdown.nvim, GitSigns for change markers, Fugitive
 
 ## Quick command reference
 
-The [command reference](binds.md) lists editing keys and commands for Markdown, GitSigns, and Fugitive. Edit it directly in the repo. `nvimbinds` opens this file in Neovim.
+The [command reference](binds.md) lists editing keys and commands for Markdown, GitSigns, and Fugitive. Edit it directly in the repo. `tscripts nvimbinds` opens this file in Neovim. From the repo, `make nvimbinds` does the same.
 
-`make aliases-update` sets up the shared Bash or Zsh aliases. `make nvimbinds` runs the same setup, and `make update-neovim` runs it after applying the editor config. Open a new shell to use the updated aliases.
+Run `make tscripts` once in the repo to set up the shortcut, then open a new shell.
 
 ## C/C++ tools
 

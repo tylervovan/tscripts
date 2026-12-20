@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help scripts-push aliases-update vscode-ssh neovim update-neovim nvimbinds vim cpp-tools kitty recopy-kitty
+.PHONY: help scripts-push aliases-update tscripts vscode-ssh neovim update-neovim nvimbinds commands vim cpp-tools kitty recopy-kitty
 .NOTPARALLEL:
 
 ifeq ($(shell uname -s),Darwin)
@@ -17,10 +17,12 @@ help:
 	@printf '%s\n' \
 		'make scripts-push  Stage changes, commit with today’s date, and push' \
 		'make aliases-update  Apply the shared Bash or Zsh aliases' \
+		'make tscripts    Set up the tscripts shortcut' \
 		'make vscode-ssh  Install VS Code and enable SSH access' \
 		'make neovim      Install Neovim' \
 		'make update-neovim  Apply Tyler’s checked-in Neovim config' \
-		'make nvimbinds   Apply the shared aliases, including nvimbinds' \
+		'make nvimbinds   Open the Neovim quick reference' \
+		'make commands    Open the useful commands reference in Neovim' \
 		'make vim         Install Vim' \
 		'make cpp-tools   Set up C/C++ build and language tools' \
 		'make kitty       Install Kitty if needed and link its config' \
@@ -36,7 +38,13 @@ update-neovim:
 	python3 nvim/update-config.py
 	python3 shell/update-aliases.py
 
-nvimbinds: aliases-update
+nvimbinds:
+	@nvim -- nvim/binds.md
+
+commands:
+	@nvim -- commands.md
+
+tscripts: aliases-update
 
 aliases-update:
 	python3 shell/update-aliases.py

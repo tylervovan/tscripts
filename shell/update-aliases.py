@@ -90,14 +90,25 @@ def main():
 
     definitions = (ROOT / "shell" / "aliases.sh").read_text()
     names = [alias_name(line) for line in definitions.splitlines() if line.strip() and not line.lstrip().startswith("#")]
-    if not names or None in names or len(names) != len(set(names)):
+    if None in names or len(names) != len(set(names)):
         sys.exit("Use one unique alias definition per line in shell/aliases.sh.")
 
+    tscripts_alias = shlex.quote(f"tscripts=make -C {shlex.quote(str(ROOT))}")
+    previous_tscripts_alias = shlex.quote("='make -C \"$TYLER_SCRIPTS_ROOT\"'")
     block = (
         f"{BEGIN}\n"
         f"TYLER_SCRIPTS_ROOT={shlex.quote(str(ROOT))}\n"
         'if [ -r "$TYLER_SCRIPTS_ROOT/shell/aliases.sh" ]; then\n'
         '    . "$TYLER_SCRIPTS_ROOT/shell/aliases.sh"\n'
+        "fi\n"
+        'case "$(alias tscripts 2>/dev/null)" in' "\n"
+        f"    *{previous_tscripts_alias}) unalias tscripts ;;\n"
+        "esac\n"
+        "if ! command -v tscripts >/dev/null 2>&1; then\n"
+        f"    alias {tscripts_alias}\n"
+        '    if [ -r "$TYLER_SCRIPTS_ROOT/shell/tscripts-completion.sh" ]; then' "\n"
+        '        . "$TYLER_SCRIPTS_ROOT/shell/tscripts-completion.sh"' "\n"
+        "    fi\n"
         "fi\n"
         f"{END}\n"
     )
@@ -119,7 +130,7 @@ def main():
     config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
     app = Path(os.environ.get("NVIM_APPNAME") or "nvim")
     previous = config / app / "binds.md"
-    if ("nvimbinds" in names and not app.is_absolute() and ".." not in app.parts
+    if (not app.is_absolute() and ".." not in app.parts
             and app != Path(".") and reference.is_file() and not previous.is_symlink() and previous.is_file()):
         if previous.read_bytes() == reference.read_bytes():
             previous.unlink()

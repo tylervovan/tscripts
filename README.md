@@ -7,6 +7,10 @@ Personal scripts and configuration for macOS, Linux, and VMs.
 - [Linux setup](linux-setup/README.md) installs VS Code, OpenSSH Server, and a terminal editor.
 - [macOS setup](macos-setup/README.md) uses Homebrew and Apple’s existing developer tools.
 
-Run `make scripts-push` from this checkout to stage all changes, commit with today’s date, and push the current branch to `origin`.
+Run `tscripts scripts-push` to stage all changes, commit with today’s date, and push the current branch to `origin`.
 
-Edit the [shared alias list](shell/aliases.sh) and run `make aliases-update` on each computer to load it in Bash or Zsh. Existing definitions for those names are replaced with the shared ones. After opening a new shell, `scripts-push` runs the push target from any directory.
+Run `tscripts commands` to open the [useful commands reference](commands.md), or `tscripts nvimbinds` to open the [Neovim quick reference](nvim/binds.md). Both open in Neovim.
+
+Run `make tscripts` in this checkout to set up `tscripts`. Open a new shell, then run `tscripts help` or `tscripts neovim` from any directory. The shortcut takes the same arguments as `make` and activates when the name is available. Press Tab after `tscripts ` to complete a target.
+
+For other shortcuts, add them to the [shared alias list](shell/aliases.sh) and run `make aliases-update` to load them in Bash or Zsh.
