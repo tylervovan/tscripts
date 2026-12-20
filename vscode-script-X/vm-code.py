@@ -27,7 +27,7 @@ def main():
     args = parser.parse_args()
 
     if not socket_path:
-        sys.exit("Open a VM shell from your Mac with the remote-vscode launcher first.")
+        sys.exit("Open a VM shell from your Mac with make connect VM=user@linux-host first.")
 
     entries = []
     for value in args.paths:
