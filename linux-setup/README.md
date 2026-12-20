@@ -15,4 +15,6 @@ make vim
 
 If you only copied the `linux-setup` folder, run `./setup-vscode-ssh.sh` from that folder. Use `./setup-editor.sh` for Neovim or `./setup-editor.sh vim` for Vim.
 
+For C/C++ development, run `make cpp-tools` from the checkout root. See the [Neovim setup](../nvim/README.md) for completion and CMake integration.
+
 [VS Code installation](https://code.visualstudio.com/docs/setup/linux) · [Ubuntu OpenSSH setup](https://documentation.ubuntu.com/server/how-to/security/openssh-server/) · [Neovim installation](https://neovim.io/doc/install/)

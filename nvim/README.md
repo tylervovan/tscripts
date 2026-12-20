@@ -1,0 +1,40 @@
+# Neovim
+
+Tyler’s VM setup uses Blink for completion, clangd for C/C++, and Pyright for Python.
+
+From the root of Tyler Scripts on Debian or Ubuntu, run `make cpp-tools` to install the compiler, clangd, CMake, Ninja, and GDB. Run builds in the same environment where the project’s dependencies are installed.
+
+## CMake in Neovim
+
+For an existing lazy.nvim configuration, copy the [CMake plugin spec](cmake-tools.lua) from the repo root:
+
+```sh
+cp nvim/cmake-tools.lua "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/cmake-tools.lua"
+```
+
+Add this line to the list passed to `require("lazy").setup` in your `init.lua`:
+
+```lua
+dofile(vim.fn.stdpath("config") .. "/cmake-tools.lua"),
+```
+
+Restart Neovim and run `:Lazy sync`. In the project, use `:CMakeGenerate`, `:CMakeBuild`, and `:CMakeRun`. Use `:CMakeSelectConfigurePreset` when the project has `CMakePresets.json`.
+
+clangd uses `compile_commands.json` for real include paths and compiler flags. The default `build/` directory works with clangd’s lookup. If your preset writes elsewhere, set `CompileFlags.CompilationDatabase` in the project’s `.clangd`. ROS projects can keep using their existing colcon build and compilation database.
+
+## Zephyr in Docker
+
+From a terminal on the Docker host, find the running container and open a shell in its mounted workspace. Replace `container-name` and use the mount path from your container if it differs.
+
+```sh
+docker ps
+docker exec -it -w /workspace container-name bash
+```
+
+Run Neovim and clangd inside the container so they see the same SDK, headers, and paths as `west`. If the image lacks them, install both in the image for repeat use. Match the Neovim version to your config. An older base image’s APT package may predate the LSP API your config uses.
+
+Build with your usual board and app arguments. Add `-- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON` to the `west build` command, or append the flag to your existing CMake arguments. Use the app’s build directory in `.clangd` if the database is outside clangd’s normal search path.
+
+[Docker exec](https://docs.docker.com/reference/cli/docker/container/exec/) · [Zephyr west build](https://docs.zephyrproject.org/latest/develop/west/build-flash-debug.html) · [Neovim releases](https://github.com/neovim/neovim/releases)
+
+[clangd setup](https://clangd.llvm.org/installation) · [CMake Tools commands](https://github.com/Civitasv/cmake-tools.nvim/blob/master/docs/all_commands.md)

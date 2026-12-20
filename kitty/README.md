@@ -16,19 +16,9 @@ kitty-macos.conf
 
 ## Setup
 
-To use a profile by default, back up `~/.config/kitty/kitty.conf`, then replace its contents with an include pointing to your checkout:
+From the root of Tyler Scripts, run `make kitty` to install Kitty if needed and apply the profile for your OS. It uses Homebrew on macOS and APT on Debian or Ubuntu. If you already have Kitty, run `make recopy-kitty` to apply just the profile.
 
-```conf
-# Linux
-    include [path to checkout]/kitty/kitty-linux.conf
-```
-
-```conf
-# macOS (adjust the checkout path)
-include [path to checkout]/kitty/kitty-macos.conf
-```
-
-Restart Kitty after changing profiles.
+The setup backs up your current `kitty.conf` if it differs, then puts an `include` in its place. Keep the checkout at that path so Kitty can load it. Reload Kitty after changing profiles.
 
 ## macOS shortcuts
 
