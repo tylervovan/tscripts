@@ -2,6 +2,16 @@
 
 Tyler’s VM setup uses Blink for completion, clangd for C/C++, and Pyright for Python.
 
+## Apply Tyler’s config
+
+From the root of Tyler Scripts, run `make update-neovim`. It copies the [Lua config](tyler-config/init.lua), the Markdown fix, and the plugin lockfile into your Neovim config directory. It backs up any files it replaces there.
+
+Use Neovim 0.11.3 or newer. Open Neovim again after applying the config. If the machine already has different plugin versions, run `:Lazy restore` to match the checked-in revisions. [Lazy lockfile documentation](https://lazy.folke.io/usage/lockfile)
+
+This config includes render-markdown.nvim, GitSigns for change markers, Fugitive for `:Git` commands, and OSC 52 clipboard support for terminals such as Kitty. [Neovim clipboard providers](https://neovim.io/doc/user/provider/#clipboard-osc52)
+
+## C/C++ tools
+
 From the root of Tyler Scripts on Debian or Ubuntu, run `make cpp-tools` to install the compiler, clangd, CMake, Ninja, and GDB. Run builds in the same environment where the project’s dependencies are installed.
 
 ## CMake in Neovim
