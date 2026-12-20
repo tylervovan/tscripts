@@ -58,7 +58,7 @@ mkdir -p -- "$config_dir"
 config="$config_dir/kitty.conf"
 staged=$(mktemp "$config_dir/.kitty.conf.XXXXXX")
 trap 'rm -f -- "$staged"' EXIT
-printf '# Configuration is maintained in tyler-dotfiles.\ninclude %s\n' "$profile" > "$staged"
+printf '# Configuration is maintained in Tyler Scripts.\ninclude %s\n' "$profile" > "$staged"
 if cmp -s "$staged" "$config"; then
     printf 'Kitty already uses %s.\n' "$profile"
     exit 0
