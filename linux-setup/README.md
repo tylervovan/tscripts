@@ -1,14 +1,18 @@
 # Linux setup
 
-Run the scripts on the Debian or Ubuntu machine you want to set up, from this directory. They use `sudo` when needed.
+Run these commands from the root of Tyler Scripts on the Debian or Ubuntu machine you want to set up. The installers use `sudo` when needed.
 
 ```sh
-./setup-vscode-ssh.sh
-./setup-editor.sh
+make vscode-ssh
+make neovim
+# Or, for Vim:
+make vim
 ```
 
-The first script installs Microsoft’s VS Code package on amd64 or arm64 and starts the OpenSSH server. On another computer, run `ssh your-user@linux-ip` using an account and a reachable IP address on the Linux machine. The script uses the machine’s existing SSH authentication, firewall, and network settings.
+`make vscode-ssh` installs Microsoft’s VS Code package on amd64 or arm64 and starts the OpenSSH server. On another computer, run `ssh your-user@linux-ip` using an account and a reachable IP address on the Linux machine. The script uses the machine’s existing SSH authentication, firewall, and network settings.
 
-The second script installs Neovim, which you launch with `nvim`. For Vim, run `./setup-editor.sh vim`. Both editors use their existing user configuration.
+`make neovim` installs Neovim, which you launch with `nvim`. `make vim` installs Vim. Both editors use their existing user configuration.
+
+If you only copied the `linux-setup` folder, run `./setup-vscode-ssh.sh` from that folder. Use `./setup-editor.sh` for Neovim or `./setup-editor.sh vim` for Vim.
 
 [VS Code installation](https://code.visualstudio.com/docs/setup/linux) · [Ubuntu OpenSSH setup](https://documentation.ubuntu.com/server/how-to/security/openssh-server/) · [Neovim installation](https://neovim.io/doc/install/)
