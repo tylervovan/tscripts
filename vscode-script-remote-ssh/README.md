@@ -32,7 +32,7 @@ make connect VM=user@linux-host
 
 - `check` checks Mac VS Code and Remote - SSH, then checks Linux SSH authentication, Python 3.8 or newer, and Bash. Run `make check-vscode` to check only the Mac.
 - `install` repeats the Mac check before setting up the bridge and the Linux `code` command. With a custom Mac VS Code install, pass `CODE='/absolute/path/to/code'` to the check and install targets.
-- `connect` opens the configured SSH session. Use this target again for future sessions.
+- `connect` opens the configured SSH session. Use this target whenever you want an SSH session with that Mac preselected.
 
 The Mac check verifies that Remote - SSH is installed and enabled in VS Code’s Default profile. If you use a different profile or disable extensions per workspace, check Remote - SSH in that profile or workspace too.
 
@@ -46,9 +46,20 @@ Each launcher session on this Mac uses the same private VM socket. Multiple tabs
 
 macOS starts the receiver and SSH tunnel at login and restarts either if it exits. The tunnel checks for a stale VM socket before binding it again. If the socket is missing or refusing connections, `code .` waits up to 15 seconds for the tunnel to come back. Closing a Kitty tab leaves the tunnel running.
 
-The installer copies the VM wrapper to `~/.local/bin/code` and saves any prior executable as `~/.local/bin/code-before-remote-vscode`. The wrapper falls back to that executable outside launcher sessions. On the Mac, the installer puts the receiver, tunnel, and launcher under `~/.local/share/remote-vscode/` and loads two per-destination LaunchAgents. The launcher sets the socket and PATH for its VM shell. Installation requires no changes to Bash startup files or SSH config.
+The installer copies the VM wrapper to `~/.local/bin/code` and saves any prior executable as `~/.local/bin/code-before-remote-vscode`. The wrapper falls back to that executable when it runs without a bridge socket. On the Mac, the installer puts the receiver, tunnel, and launcher under `~/.local/share/remote-vscode/` and loads two per-destination LaunchAgents. The launcher sets the socket and PATH for its VM shell.
 
 If `code .` cannot reach the Mac, check `tunnel.log` and `receiver.log` beside the printed `connect` command. For authentication errors, check that macOS can use your SSH key without an interactive prompt. For forwarding errors, check the VM's SSH server configuration. If the Mac window opens but can't connect, run **Remote-SSH: Connect to Host…** in VS Code and try the same SSH destination directly.
+
+## Run from any folder on Linux
+
+After pairing, pull the repo or copy this folder to the Linux machine. From the Linux copy of `vscode-script-remote-ssh`, run:
+
+```sh
+make alias
+source ~/.bashrc
+```
+
+The alias uses the Mac from your current paired session or the only paired Mac it finds. If you have several paired Macs, open the one you want with `make connect VM=user@linux-host` and run `make alias` in that Linux session. Run `code .` from any folder in Bash, including normal SSH sessions, while your Mac’s tunnel is available.
 
 ## Update later
 
