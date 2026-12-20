@@ -12,9 +12,9 @@ This config includes render-markdown.nvim, GitSigns for change markers, Fugitive
 
 ## Quick command reference
 
-The [command reference](tyler-config/binds.md) lists editing keys and commands for Markdown, GitSigns, and Fugitive. `make update-neovim` installs the reference and its `nvimbinds` alias in Bash or Zsh. Run `make nvimbinds` to install just those two pieces. Both targets preserve an existing `nvimbinds` alias.
+The [command reference](binds.md) lists editing keys and commands for Markdown, GitSigns, and Fugitive. Edit it directly in the repo. `nvimbinds` opens this file in Neovim.
 
-Open a new shell, then run `nvimbinds` from any folder to open the reference in Neovim.
+`make aliases-update` sets up the shared Bash or Zsh aliases. `make nvimbinds` runs the same setup, and `make update-neovim` runs it after applying the editor config. Open a new shell to use the updated aliases.
 
 ## C/C++ tools
 
