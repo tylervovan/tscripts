@@ -1,4 +1,4 @@
-# vscode-script-X
+# vscode-script-remote-ssh
 
 Run `code .` in a VM shell to open that folder in the VS Code app on your Mac. The files and VS Code's integrated terminal stay on the VM. You can also run `code README.md`, or use `code -n .` for a new window.
 
@@ -10,19 +10,19 @@ Clone the repo on the Mac that runs VS Code. The repo is private, so this requir
 
 ```sh
 git clone https://github.com/tylervovan/tyler-scripts.git
-cd tyler-scripts/vscode-script-X
+cd tyler-scripts/vscode-script-remote-ssh
 ```
 
-If you keep a checkout on another machine, you can also copy the whole `vscode-script-X/` folder to your Mac. Run this in a Mac terminal and replace the SSH destination and source path with those of your checkout.
+If you keep a checkout on another machine, you can also copy the whole `vscode-script-remote-ssh/` folder to your Mac. Run this in a Mac terminal and replace the SSH destination and source path with those of your checkout.
 
 ```sh
-scp -r user@source-host:/path/to/tyler-scripts/vscode-script-X .
-cd vscode-script-X
+scp -r user@source-host:/path/to/tyler-scripts/vscode-script-remote-ssh .
+cd vscode-script-remote-ssh
 ```
 
 ## Connect a Linux machine
 
-Run these one at a time from the `vscode-script-X` directory on your Mac. Replace `user@linux-host` with the same SSH destination or alias each time.
+Run these one at a time from the `vscode-script-remote-ssh` directory on your Mac. Replace `user@linux-host` with the same SSH destination or alias each time.
 
 ```sh
 make check VM=user@linux-host
@@ -30,9 +30,11 @@ make install VM=user@linux-host
 make connect VM=user@linux-host
 ```
 
-- `check` tests SSH without prompting and checks for Python 3.8 or newer and Bash on Linux.
-- `install` sets up the bridge on your Mac and the `code` command on Linux. If you use a custom Mac VS Code install, pass `CODE='/absolute/path/to/code'`.
+- `check` checks Mac VS Code and Remote - SSH, then checks Linux SSH authentication, Python 3.8 or newer, and Bash. Run `make check-vscode` to check only the Mac.
+- `install` repeats the Mac check before setting up the bridge and the Linux `code` command. With a custom Mac VS Code install, pass `CODE='/absolute/path/to/code'` to the check and install targets.
 - `connect` opens the configured SSH session. Use this target again for future sessions.
+
+The Mac check verifies that Remote - SSH is installed and enabled in VS Code’s Default profile. If you use a different profile or disable extensions per workspace, check Remote - SSH in that profile or workspace too.
 
 At the Linux prompt, change to a folder you want to open, then run:
 

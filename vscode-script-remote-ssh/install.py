@@ -2,13 +2,16 @@
 """Install the bridge on this Mac and the wrapper on an SSH-accessible VM."""
 
 import argparse
+from contextlib import closing
 import hashlib
+import json
 import os
 from pathlib import Path
 import plistlib
 import re
 import shlex
 import shutil
+import sqlite3
 import subprocess
 import sys
 import uuid
@@ -17,6 +20,7 @@ from tunnel import SSH
 
 SOURCE = Path(__file__).resolve().parent
 DEFAULT_CODE = "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+REMOTE_SSH = "ms-vscode-remote.remote-ssh"
 
 REMOTE_INSTALL = """
 import os
@@ -50,6 +54,49 @@ print(socket_path)
 """
 
 
+def check_vscode(code):
+    code = code.expanduser().resolve()
+    if not code.is_file() or not os.access(code, os.X_OK):
+        sys.exit(f"VS Code CLI is missing or not executable: {code}. Install VS Code or set CODE.")
+
+    # Match the receiver's environment when it launches VS Code.
+    env = {key: value for key, value in os.environ.items() if not key.startswith("VSCODE_")}
+    try:
+        extensions = subprocess.check_output(
+            [str(code), "--list-extensions"], env=env, text=True, timeout=15,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        sys.exit(f"Could not list installed VS Code extensions: {error}")
+    if REMOTE_SSH not in extensions.casefold().splitlines():
+        sys.exit("Install Microsoft's Remote - SSH extension in the Default profile of Mac VS Code.")
+
+    # The VS Code CLI lists installed extensions even when they are disabled.
+    try:
+        bundle = next((parent for parent in code.parents if parent.suffix == ".app"), None)
+        app_data = Path.home() / "Library" / "Application Support" / "Code"
+        if bundle is not None:
+            product_file = bundle / "Contents" / "Resources" / "app" / "product.json"
+            product = json.loads(product_file.read_text())
+            app_data = app_data.with_name(product["nameShort"])
+            portable_name = product.get("portable") or f"{product['applicationName']}-portable-data"
+            portable_data = bundle.parent / portable_name
+            if "target" not in product and portable_data.is_dir():
+                app_data = portable_data / "user-data"
+        database = app_data / "User" / "globalStorage" / "state.vscdb"
+        if database.exists():
+            with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as storage:
+                row = storage.execute(
+                    "SELECT value FROM ItemTable WHERE key = ?", ("extensionsIdentifiers/disabled",),
+                ).fetchone()
+            if row and any(entry["id"].casefold() == REMOTE_SSH for entry in json.loads(row[0])):
+                sys.exit("Remote - SSH is disabled in the Default profile. Enable it in Mac VS Code.")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, sqlite3.Error) as error:
+        sys.exit(f"Could not verify Remote - SSH enablement in the Default profile: {error}")
+
+    print("VS Code is installed and Remote - SSH is enabled in the Default profile.", flush=True)
+    return code
+
+
 def install_agent(domain, agents, label, program, log):
     service = f"{domain}/{label}"
     plist = agents / f"{label}.plist"
@@ -67,14 +114,22 @@ def install_agent(domain, agents, label, program, log):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", help="SSH destination, e.g. user@hostname or an SSH config alias")
-    parser.add_argument("--code", default=DEFAULT_CODE, type=Path, help="path to the Mac VS Code CLI")
-    parser.add_argument("--connect", action="store_true", help="open the installed SSH launcher")
+    parser.add_argument("target", nargs="?", help="SSH destination, e.g. user@hostname or an SSH config alias")
+    parser.add_argument(
+        "--code", default=os.environ.get("REMOTE_VSCODE_CODE") or DEFAULT_CODE,
+        type=Path, help="path to the Mac VS Code CLI",
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check-vscode", action="store_true", help="check the Mac VS Code and Remote - SSH setup")
+    mode.add_argument("--connect", action="store_true", help="open the installed SSH launcher")
     args = parser.parse_args()
 
     if sys.platform != "darwin":
-        parser.error("Run the installer on the Mac that runs VS Code")
-    if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.@-]*", args.target):
+        parser.error("Run this on the Mac that runs VS Code")
+    if args.check_vscode:
+        check_vscode(args.code)
+        return
+    if not args.target or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.@-]*", args.target):
         parser.error("Provide an SSH alias or a user@hostname destination")
     instance = hashlib.sha256(args.target.encode()).hexdigest()[:10]
     root = Path.home() / ".local" / "share" / "remote-vscode" / instance
@@ -86,17 +141,11 @@ def main():
         except FileNotFoundError:
             parser.error(f"No launcher for {args.target}. Run make install VM={args.target} first.")
 
-    if not args.code.is_file() or not os.access(args.code, os.X_OK):
-        parser.error(f"VS Code CLI is missing or not executable: {args.code}")
-    code = args.code.resolve()
+    code = check_vscode(args.code)
 
     local_socket = root / "open.sock"
     if len(os.fsencode(local_socket)) > 103 or ":" in str(local_socket):
         parser.error(f"Invalid local Unix socket path: {local_socket}")
-
-    extensions = subprocess.check_output([str(code), "--list-extensions"], text=True)
-    if "ms-vscode-remote.remote-ssh" not in extensions.lower().splitlines():
-        sys.exit("Install Microsoft's Remote - SSH extension in Mac VS Code first.")
 
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     root.chmod(0o700)
