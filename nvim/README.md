@@ -18,7 +18,7 @@ The [command reference](binds.md) lists editing keys and commands for Markdown, 
 
 ## C/C++ tools
 
-From the root of Tyler Scripts on Debian or Ubuntu, run `make cpp-tools` to install the compiler, clangd, CMake, Ninja, and GDB. Run builds in the same environment where the project’s dependencies are installed.
+From the root of Tyler Scripts, run `make cpp-tools`. On Debian and Ubuntu it installs the compiler, clangd, CMake, Ninja, and GDB. On macOS it installs CMake and Ninja and uses clangd and LLDB from the Apple Command Line Tools. Run builds in the same environment where the project’s dependencies are installed.
 
 ## CMake in Neovim
 

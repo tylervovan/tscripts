@@ -3,24 +3,34 @@
 .PHONY: help scripts-push aliases-update vscode-ssh neovim update-neovim nvimbinds vim cpp-tools kitty recopy-kitty
 .NOTPARALLEL:
 
+ifeq ($(shell uname -s),Darwin)
+EDITOR_SETUP := ./macos-setup/setup.sh
+CPP_SETUP := ./macos-setup/setup.sh cpp-tools
+VSCODE_SSH_SETUP := ./macos-setup/setup.sh vscode-ssh
+else
+EDITOR_SETUP := ./linux-setup/setup-editor.sh
+CPP_SETUP := ./linux-setup/setup-cpp-tools.sh
+VSCODE_SSH_SETUP := ./linux-setup/setup-vscode-ssh.sh
+endif
+
 help:
 	@printf '%s\n' \
 		'make scripts-push  Stage changes, commit with today’s date, and push' \
 		'make aliases-update  Apply the shared Bash or Zsh aliases' \
-		'make vscode-ssh  Install VS Code and start OpenSSH Server' \
+		'make vscode-ssh  Install VS Code and enable SSH access' \
 		'make neovim      Install Neovim' \
 		'make update-neovim  Apply Tyler’s checked-in Neovim config' \
 		'make nvimbinds   Apply the shared aliases, including nvimbinds' \
 		'make vim         Install Vim' \
-		'make cpp-tools   Install clangd, CMake, Ninja, a compiler, and GDB' \
+		'make cpp-tools   Set up C/C++ build and language tools' \
 		'make kitty       Install Kitty if needed and link its config' \
 		'make recopy-kitty  Link the checked-in Kitty config'
 
 vscode-ssh:
-	./linux-setup/setup-vscode-ssh.sh
+	$(VSCODE_SSH_SETUP)
 
 neovim:
-	./linux-setup/setup-editor.sh neovim
+	$(EDITOR_SETUP) neovim
 
 update-neovim:
 	python3 nvim/update-config.py
@@ -32,10 +42,10 @@ aliases-update:
 	python3 shell/update-aliases.py
 
 vim:
-	./linux-setup/setup-editor.sh vim
+	$(EDITOR_SETUP) vim
 
 cpp-tools:
-	./linux-setup/setup-cpp-tools.sh
+	$(CPP_SETUP)
 
 kitty:
 	./kitty/setup.sh --install
