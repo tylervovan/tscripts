@@ -69,18 +69,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", help="SSH destination, e.g. user@hostname or an SSH config alias")
     parser.add_argument("--code", default=DEFAULT_CODE, type=Path, help="path to the Mac VS Code CLI")
+    parser.add_argument("--connect", action="store_true", help="open the installed SSH launcher")
     args = parser.parse_args()
 
     if sys.platform != "darwin":
         parser.error("Run the installer on the Mac that runs VS Code")
     if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.@-]*", args.target):
         parser.error("Provide an SSH alias or a user@hostname destination")
+    instance = hashlib.sha256(args.target.encode()).hexdigest()[:10]
+    root = Path.home() / ".local" / "share" / "remote-vscode" / instance
+    launcher = root / "connect"
+
+    if args.connect:
+        try:
+            os.execv(str(launcher), [str(launcher)])
+        except FileNotFoundError:
+            parser.error(f"No launcher for {args.target}. Run make install VM={args.target} first.")
+
     if not args.code.is_file() or not os.access(args.code, os.X_OK):
         parser.error(f"VS Code CLI is missing or not executable: {args.code}")
     code = args.code.resolve()
 
-    instance = hashlib.sha256(args.target.encode()).hexdigest()[:10]
-    root = Path.home() / ".local" / "share" / "remote-vscode" / instance
     local_socket = root / "open.sock"
     if len(os.fsencode(local_socket)) > 103 or ":" in str(local_socket):
         parser.error(f"Invalid local Unix socket path: {local_socket}")
@@ -134,7 +143,6 @@ def main():
         'export PATH="$HOME/.local/bin:$PATH"; exec bash -i'
     )
     connect = shlex.join([SSH, "-t", "-o", "ClearAllForwardings=yes", args.target, shell])
-    launcher = root / "connect"
     launcher.write_text(f"#!/bin/sh\nexport TERM=xterm-256color\nexec {connect}\n")
     launcher.chmod(0o700)
     print(f"Run from a local Kitty tab: {shlex.quote(str(launcher))}")

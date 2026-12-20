@@ -2,7 +2,7 @@
 
 Run `code .` in a VM shell to open that folder in the VS Code app on your Mac. The files and VS Code's integrated terminal stay on the VM. You can also run `code README.md`, or use `code -n .` for a new window.
 
-You need a Mac with Kitty, Python 3.8 or newer, VS Code, and Microsoft's **Remote – SSH** extension. The VM needs an SSH server that allows Unix socket forwarding, Bash, and Python 3.8 or newer. The background tunnel needs a trusted SSH host key and an SSH key available without a prompt. Connect once to verify and accept the host key before installing.
+You need a Mac with Kitty, Make, Python 3.8 or newer, VS Code, and Microsoft's **Remote – SSH** extension. The VM needs an SSH server that allows Unix socket forwarding, Bash, and Python 3.8 or newer. The background tunnel needs a trusted SSH host key and an SSH key available without a prompt. Connect once to verify and accept the host key before installing.
 
 ## Get the scripts onto your Mac
 
@@ -22,23 +22,25 @@ cd remote-vscode
 
 ## Connect a Linux machine
 
-From the `remote-vscode` directory on your Mac, replace `user@linux-host` with the SSH destination of the Linux box whose files you want to open. An SSH config alias works too.
+Run these one at a time from the `remote-vscode` directory on your Mac. Replace `user@linux-host` with the same SSH destination or alias each time.
 
 ```sh
-vm='user@linux-host'
-/usr/bin/ssh -o BatchMode=yes -o ClearAllForwardings=yes "$vm" true &&
-  python3 install.py "$vm"
+make check VM=user@linux-host
+make install VM=user@linux-host
+make connect VM=user@linux-host
 ```
 
-If VS Code isn’t in `/Applications`, pass `--code /absolute/path/to/code` to the installer.
+- `check` tests SSH without prompting and checks for Python 3.8 or newer and Bash on Linux.
+- `install` sets up the bridge on your Mac and the `code` command on Linux. If you use a custom Mac VS Code install, pass `CODE='/absolute/path/to/code'`.
+- `connect` opens the configured SSH session. Use this target again for future sessions.
 
-The installer prints a `connect` command. Run it in a **local Kitty tab** to start a VM session, then try this at the VM prompt:
+At the Linux prompt, change to a folder you want to open, then run:
 
 ```sh
 code .
 ```
 
-Use the printed command when starting future sessions. Each launcher session on this Mac uses the same private VM socket. Multiple tabs can share it, and each Mac gets its own socket. If you are upgrading from the per-session tunnel, rerun the installer and open a new tab with the printed command once to pick up the managed socket. Reinstalling the managed version reuses that socket.
+Each launcher session on this Mac uses the same private VM socket. Multiple tabs can share it, and each Mac gets its own socket. If you are upgrading from the per-session tunnel, rerun the installer and open a new tab with the printed command once to pick up the managed socket. Reinstalling the managed version reuses that socket.
 
 macOS starts the receiver and SSH tunnel at login and restarts either if it exits. The tunnel checks for a stale VM socket before binding it again. If the socket is missing or refusing connections, `code .` waits up to 15 seconds for the tunnel to come back. Closing a Kitty tab leaves the tunnel running.
 
@@ -48,4 +50,4 @@ If `code .` cannot reach the Mac, check `tunnel.log` and `receiver.log` beside t
 
 ## Update later
 
-In a Git checkout, run `git pull --ff-only` to update the source. If you used SCP, copy the updated folder to your Mac. Run the installer again for each Linux destination you want to update. The installer copies the updated scripts into place.
+In a Git checkout, run `git pull --ff-only` to update the source. If you used SCP, copy the updated folder to your Mac. Run `make install VM=user@linux-host` again for each Linux destination you want to update. The installer copies the updated scripts into place.
