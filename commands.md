@@ -1,4 +1,5 @@
 # Useful commands
+- `ssh-copy-id -i ~/.ssh/id_ed25519.pub username@hostname` 
 
 ## Git and Tyler Scripts
 
