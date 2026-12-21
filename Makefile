@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help scripts-push aliases-update tscripts vscode-ssh neovim update-neovim nvimbinds commands vim cpp-tools kitty recopy-kitty
+.PHONY: help scripts-push aliases-update tscripts vscode-ssh neovim update-neovim nvimbinds commands vim cpp-tools kitty
 .NOTPARALLEL:
 
 ifeq ($(shell uname -s),Darwin)
@@ -56,8 +56,6 @@ cpp-tools:
 
 kitty:
 	./kitty/setup.sh --install
-
-recopy-kitty: kitty
 
 scripts-push:
 	git add -A
