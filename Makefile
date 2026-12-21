@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help scripts-push aliases-update tscripts vscode-ssh neovim update-neovim nvimbinds commands vim cpp-tools kitty
+.PHONY: help scripts-push gitaddcommitpush aliases-update tscripts install-tscripts vscode-ssh neovim update-neovim nvimbinds commands vim cpp-tools kitty
 .NOTPARALLEL:
 
 ifeq ($(shell uname -s),Darwin)
@@ -16,8 +16,9 @@ endif
 help:
 	@printf '%s\n' \
 		'make scripts-push  Stage changes, commit with today’s date, and push' \
+		'tscripts gitaddcommitpush  Stage, date-commit, and push the current Git repo' \
 		'make aliases-update  Apply the shared Bash or Zsh aliases' \
-		'make tscripts    Set up the tscripts shortcut' \
+		'make install-tscripts  Set up the checkout, shortcuts, and shell completion' \
 		'make vscode-ssh  Install VS Code and enable SSH access' \
 		'make neovim      Install Neovim' \
 		'make update-neovim  Apply Tyler’s checked-in Neovim config' \
@@ -43,7 +44,10 @@ nvimbinds:
 commands:
 	@nvim -- commands.md
 
-tscripts: aliases-update
+tscripts: install-tscripts
+
+install-tscripts:
+	python3 shell/update-aliases.py --install
 
 aliases-update:
 	python3 shell/update-aliases.py
@@ -58,12 +62,11 @@ kitty:
 	./kitty/setup.sh --install
 
 scripts-push:
-	git add -A
-	@if git diff --cached --quiet; then \
-		printf '%s\n' 'No changes to commit.'; \
-	else \
-		git commit -m "$$(LC_ALL=C date '+%b %d %Y')"; \
-	fi
-	git push --set-upstream origin HEAD
+	./shell/git-add-commit-push.sh
+
+# Make runs recipes from the tscripts checkout, but inherits the caller's PWD.
+gitaddcommitpush: export TSCRIPTS_CALLER_DIRECTORY := $(value PWD)
+gitaddcommitpush:
+	./shell/git-add-commit-push.sh "$$TSCRIPTS_CALLER_DIRECTORY"
 
 -include private/Makefile
