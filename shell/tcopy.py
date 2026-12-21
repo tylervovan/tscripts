@@ -12,6 +12,7 @@ from pathlib import Path
 
 SSH_DESTINATION = re.compile(r"((?:[\w.-]+@)?(?:[\w.-]+|\[[\w:.%~-]+\])):(.*)", re.ASCII)
 SSH_LOGIN = re.compile(r"([\w.-]+)@([\w.-]+)", re.ASCII)
+GIT_OBJECT_ID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 DESTINATION_DIRTY = 42
 
 
@@ -127,40 +128,88 @@ def completion_candidates(prefix, aliases=()):
     return sorted(set(local) | destinations)
 
 
+def destination_history(run_at_destination, commit):
+    # A shallow repository cannot promise it has the ancestors of its refs.
+    query = f"""
+set -eu
+if [ ! -e .git ]; then
+    printf 'new\\n'
+elif [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+    printf 'shallow\\n'
+else
+    printf 'existing\\n'
+    git for-each-ref --format='%(objectname)'
+    git rev-parse --verify --quiet HEAD || :
+    git rev-parse --verify --quiet FETCH_HEAD || :
+    git rev-parse --verify --quiet {shlex.quote(commit + '^{commit}')} || :
+fi
+"""
+    history = run_at_destination(query, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                 text=True, check=True).stdout.splitlines()
+    if not history or history[0] not in {"new", "shallow", "existing"}:
+        sys.exit("Could not determine the destination's Git history.")
+
+    objects = {oid for oid in history[1:] if GIT_OBJECT_ID.fullmatch(oid)}
+    if not objects:
+        return history[0], ""
+    # Peel annotated tags and ignore objects absent from the source.
+    known = subprocess.check_output(
+        ["git", "cat-file", "--batch-check=%(objectname)"],
+        input="".join(f"{oid}^{{commit}}\n" for oid in sorted(objects)), text=True,
+    )
+    exclusions = {f"^{oid}\n" for oid in known.splitlines() if GIT_OBJECT_ID.fullmatch(oid)}
+    return history[0], "".join(sorted(exclusions))
+
+
 def sync_git(run_at_destination, dry_run):
     if not Path(".git").exists():
         return
 
-    branch_result = subprocess.run(["git", "symbolic-ref", "--quiet", "--short", "HEAD"],
+    branch_result = subprocess.run(["git", "symbolic-ref", "--quiet", "HEAD"],
                                    text=True, capture_output=True, check=False)
     if branch_result.returncode:
         sys.exit("Check out the Git branch you want to copy before running tcopy.")
-    branch = branch_result.stdout.strip()
+    branch_ref = branch_result.stdout.strip()
+    branch = branch_ref.removeprefix("refs/heads/")
     commit = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], text=True).strip()
-    branch_arg = shlex.quote(branch)
+    branch_ref_arg = shlex.quote(branch_ref)
     commit_arg = shlex.quote(commit)
+    checkout, exclusions = destination_history(run_at_destination, commit)
+    missing = int(subprocess.check_output(["git", "rev-list", "--count", commit, "--stdin"],
+                                          input=exclusions, text=True))
+    if not missing:
+        print(f"Destination already has Git branch {branch}'s commits at {commit[:12]}.", flush=True)
+    else:
+        verb = "Would send" if dry_run else "Sending"
+        if checkout == "new":
+            print(f"{verb} a full Git bundle for the new checkout.", flush=True)
+        elif checkout == "shallow":
+            print(f"{verb} the full history of Git branch {branch} to the shallow checkout.", flush=True)
+        else:
+            print(f"{verb} {missing} missing Git commit(s) from {branch}.", flush=True)
     if dry_run:
-        print(f"Would transfer Git branch {branch} at {commit[:12]} using a bundle.", flush=True)
         return
 
-    # The receiver writes only a temporary bundle. Its own remotes and refs stay in Git's control.
-    receive = f"""
-set -eu
+    import_bundle = f"""
 bundle=$(mktemp)
 trap 'rm -f -- "$bundle"' EXIT
 cat >"$bundle"
 if [ ! -e .git ]; then
-    git clone --branch {branch_arg} "$bundle" .
+    git clone --branch {shlex.quote(branch)} "$bundle" .
     git remote remove origin
     exit 0
 fi
-git fetch --no-tags "$bundle" {shlex.quote("refs/heads/" + branch)}
-if [ "$(git symbolic-ref --quiet --short HEAD)" != {branch_arg} ]; then
-    echo "Git commits fetched into FETCH_HEAD. Check out the destination branch {branch_arg} and retry." >&2
+git fetch --no-tags "$bundle" {branch_ref_arg}
+"""
+    update_branch = f"""
+test -e .git
+git cat-file -e {commit_arg}^{{commit}}
+if [ "$(git symbolic-ref --quiet HEAD)" != {branch_ref_arg} ]; then
+    printf '%s\\n' {shlex.quote(f"Check out the destination branch {branch} and retry.")} >&2
     exit 1
 fi
 if ! git merge-base --is-ancestor HEAD {commit_arg}; then
-    echo 'Git commits fetched into FETCH_HEAD. The destination branch cannot fast-forward.' >&2
+    echo 'The destination branch cannot fast-forward to the source commit.' >&2
     exit 1
 fi
 if [ -n "$(git status --porcelain --ignore-submodules=dirty)" ]; then
@@ -168,20 +217,31 @@ if [ -n "$(git status --porcelain --ignore-submodules=dirty)" ]; then
 fi
 git merge --ff-only {commit_arg}
 """
-    with tempfile.TemporaryDirectory(prefix="tcopy-") as directory:
-        bundle = Path(directory) / "commits.bundle"
-        subprocess.run(["git", "bundle", "create", str(bundle), "HEAD", "--branches", "--tags"], check=True)
-        with bundle.open("rb") as stream:
-            result = run_at_destination(receive, stdin=stream)
+    if missing:
+        with tempfile.TemporaryDirectory(prefix="tcopy-") as directory:
+            bundle = Path(directory) / "commits.bundle"
+            revisions = ["HEAD", "--branches", "--tags"] if checkout == "new" else [branch_ref]
+            subprocess.run(["git", "bundle", "create", str(bundle), *revisions, "--stdin"],
+                           input=exclusions, text=True, check=True)
+            bundle_ref = subprocess.check_output(["git", "bundle", "list-heads", str(bundle), branch_ref], text=True)
+            if bundle_ref.strip() != f"{commit} {branch_ref}":
+                sys.exit("The source branch changed while creating the Git bundle. Retry the copy.")
+            with bundle.open("rb") as stream:
+                result = run_at_destination("set -eu\n" + import_bundle + update_branch, stdin=stream)
+    else:
+        result = run_at_destination("set -eu\n" + update_branch, stdin=subprocess.DEVNULL)
     if result.returncode == DESTINATION_DIRTY:
         if not confirm("The destination has local edits or untracked files. Save them in a Git stash before copying?"):
-            sys.exit("Git commits are available in FETCH_HEAD. Working files were not copied.")
+            if missing:
+                sys.exit("Git commits are available in FETCH_HEAD. Working files were not copied.")
+            sys.exit("Working files were not copied.")
         run_at_destination(
-            f'test "$(git symbolic-ref --quiet --short HEAD)" = {branch_arg} && '
+            f'test "$(git symbolic-ref --quiet HEAD)" = {branch_ref_arg} && '
             f"git merge-base --is-ancestor HEAD {commit_arg} && "
             "git stash push --include-untracked -m 'tcopy: destination edits before transfer' && "
             'test -z "$(git status --porcelain --ignore-submodules=dirty)" && '
             f"git merge --ff-only {commit_arg}",
+            stdin=subprocess.DEVNULL,
             check=True,
         )
     else:
@@ -206,6 +266,24 @@ def copy_remote(destination, host, path, rsync, dry_run):
     if path.startswith(":"):
         sys.exit("Use an SSH destination in the form user@host:path.")
     ssh = ssh_command(host)
+    # Keep the socket path short enough for Unix-domain sockets on macOS.
+    with tempfile.TemporaryDirectory(prefix="tcopy-ssh-", dir="/tmp") as directory:
+        socket = Path(directory) / "control"
+        shared = [ssh[0], "-S", str(socket)]
+        try:
+            subprocess.run([*shared, "-MNf", "-o", "ControlPersist=no",
+                            "-o", "ClearAllForwardings=yes", *ssh[1:]], check=True)
+            # If the master dies, fail instead of silently reconnecting and authenticating again.
+            client = [*shared, "-o", "ControlMaster=no", "-o", "ProxyCommand=false"]
+            return copy_over_ssh(destination, host, path, rsync, dry_run, client, ssh[1:])
+        finally:
+            if socket.exists():
+                subprocess.run([*shared, "-O", "exit", *ssh[1:]],
+                               stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+
+def copy_over_ssh(destination, host, path, rsync, dry_run, client, login):
+    ssh = [*client, *login]
     remote_path = remote_shell_path(path)
 
     probe = (
@@ -239,7 +317,8 @@ def copy_remote(destination, host, path, rsync, dry_run):
     if not re.fullmatch(r"/tmp/tcopy-rsync\.[a-zA-Z0-9]+", helper):
         sys.exit("Could not identify the temporary rsync receiver.")
     try:
-        return subprocess.run([*rsync, "-e", "ssh", f"--rsync-path={helper}", "--", "./", f"{host}:./"]).returncode
+        return subprocess.run([*rsync, "-e", shlex.join(client), f"--rsync-path={helper}",
+                               "--", "./", f"{host}:./"]).returncode
     finally:
         subprocess.run([*ssh, f"rm -f -- {helper}"], stdin=subprocess.DEVNULL, check=False)
 
@@ -259,8 +338,9 @@ and the remote directory after the colon. Relative paths start in the remote
 user's home directory. Tab completes usernames from your SSH aliases, then
 hostnames and directories.
 
-A copy asks before creating a missing destination. Run from the root of a
-Git checkout to transfer its current branch's commits in a Git bundle.""",
+A copy asks before creating a missing destination. Run from a Git checkout's
+root to send the current branch's missing commits. A new checkout gets a full
+bundle. An SSH copy shares one connection for Git and rsync.""",
     )
     parser.add_argument("destination", nargs="?", help="local directory or username@hostname:directory/")
     parser.add_argument(

@@ -13,6 +13,7 @@
 - `:q!` Quit the current window without saving.
 - `\` Toggle the Neo-tree file explorer.
 - `y` `yy` Copy vs copy a whole line
+- `d` `dd` `4dd` deletes section, deletes one line, deletes whole line 
 
 ## Code and Markdown
 
