@@ -3,6 +3,7 @@ vim.g.clipboard = "osc52"
 vim.g.mapleader = " "         -- Sets spacebar as the leader key
 vim.opt.mouse = "a"           -- Enables mouse for all modes (clicking, resizing, scrolling)
 vim.opt.number = true         -- Shows line numbers
+vim.opt.autowriteall = true   -- Save modified files on quit and when changing files
 vim.opt.termguicolors = true  -- Enables 24-bit RGB colors (required for most UI plugins)
 
 -- 2. Bootstrap Lazy.nvim (Auto-installs if missing)

@@ -10,6 +10,7 @@
 - `Ctrl+/` Toggle comments.
 - `Ctrl+f` Search in the current file. `Ctrl+n` / `Ctrl+p` go to the next / previous match.
 - `Ctrl+q` Quit all windows if there are no unsaved changes.
+- `:q!` Quit the current window without saving.
 - `\` Toggle the Neo-tree file explorer.
 - `y` `yy` Copy vs copy a whole line
 

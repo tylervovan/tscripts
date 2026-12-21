@@ -41,7 +41,7 @@ if [[ ${1:-} == --install ]] && ! command -v kitty >/dev/null; then
         fi
     else
         if ! command -v apt-get >/dev/null; then
-            printf '%s\n' 'Install Kitty with your package manager, then run make recopy-kitty.' >&2
+            printf '%s\n' 'Install Kitty with your package manager, then run make kitty.' >&2
             exit 1
         fi
         admin=()

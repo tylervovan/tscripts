@@ -16,7 +16,7 @@ kitty-macos.conf
 
 ## Setup
 
-From the root of Tyler Scripts, run `make kitty` to install Kitty if needed and apply the profile for your OS. It uses Homebrew on macOS and APT on Debian or Ubuntu. If you already have Kitty, run `make recopy-kitty` to apply just the profile.
+From the root of Tyler Scripts, run `make kitty` to apply the profile for your OS. If Kitty is missing, the command installs it with Homebrew on macOS or APT on Debian or Ubuntu.
 
 The setup backs up your current `kitty.conf` if it differs, then puts an `include` in its place. Keep the checkout at that path so Kitty can load it. Reload Kitty after changing profiles.
 

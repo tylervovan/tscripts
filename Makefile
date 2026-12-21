@@ -25,8 +25,7 @@ help:
 		'make commands    Open the useful commands reference in Neovim' \
 		'make vim         Install Vim' \
 		'make cpp-tools   Set up C/C++ build and language tools' \
-		'make kitty       Install Kitty if needed and link its config' \
-		'make recopy-kitty  Link the checked-in Kitty config'
+		'make kitty       Install Kitty if needed and apply its config'
 
 vscode-ssh:
 	$(VSCODE_SSH_SETUP)
@@ -58,8 +57,7 @@ cpp-tools:
 kitty:
 	./kitty/setup.sh --install
 
-recopy-kitty:
-	./kitty/setup.sh
+recopy-kitty: kitty
 
 scripts-push:
 	git add -A
