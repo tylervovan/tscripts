@@ -134,7 +134,7 @@ def sync_git(run_at_destination, dry_run):
     branch_result = subprocess.run(["git", "symbolic-ref", "--quiet", "--short", "HEAD"],
                                    text=True, capture_output=True, check=False)
     if branch_result.returncode:
-        sys.exit("Check out the Git branch you want to copy before running tscopy.")
+        sys.exit("Check out the Git branch you want to copy before running tcopy.")
     branch = branch_result.stdout.strip()
     commit = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], text=True).strip()
     branch_arg = shlex.quote(branch)
@@ -168,7 +168,7 @@ if [ -n "$(git status --porcelain --ignore-submodules=dirty)" ]; then
 fi
 git merge --ff-only {commit_arg}
 """
-    with tempfile.TemporaryDirectory(prefix="tscopy-") as directory:
+    with tempfile.TemporaryDirectory(prefix="tcopy-") as directory:
         bundle = Path(directory) / "commits.bundle"
         subprocess.run(["git", "bundle", "create", str(bundle), "HEAD", "--branches", "--tags"], check=True)
         with bundle.open("rb") as stream:
@@ -179,7 +179,7 @@ git merge --ff-only {commit_arg}
         run_at_destination(
             f'test "$(git symbolic-ref --quiet --short HEAD)" = {branch_arg} && '
             f"git merge-base --is-ancestor HEAD {commit_arg} && "
-            "git stash push --include-untracked -m 'tscopy: destination edits before transfer' && "
+            "git stash push --include-untracked -m 'tcopy: destination edits before transfer' && "
             'test -z "$(git status --porcelain --ignore-submodules=dirty)" && '
             f"git merge --ff-only {commit_arg}",
             check=True,
@@ -229,14 +229,14 @@ def copy_remote(destination, host, path, rsync, dry_run):
     # macOS openrsync splits --rsync-path into words before passing it to SSH.
     # Keep the quoted destination inside a temporary receiver script instead.
     install = (
-        'helper=$(mktemp /tmp/tscopy-rsync.XXXXXX) || exit; '
+        'helper=$(mktemp /tmp/tcopy-rsync.XXXXXX) || exit; '
         'if ! cat >"$helper" || ! chmod 700 "$helper"; then rm -f -- "$helper"; exit 1; fi; '
         'printf "%s\\n" "$helper"'
     )
     helper = subprocess.check_output(
         [*ssh, install], input=f'#!/bin/sh\ncd -- {remote_path} || exit\nexec rsync "$@"\n', text=True
     ).strip()
-    if not re.fullmatch(r"/tmp/tscopy-rsync\.[a-zA-Z0-9]+", helper):
+    if not re.fullmatch(r"/tmp/tcopy-rsync\.[a-zA-Z0-9]+", helper):
         sys.exit("Could not identify the temporary rsync receiver.")
     try:
         return subprocess.run([*rsync, "-e", "ssh", f"--rsync-path={helper}", "--", "./", f"{host}:./"]).returncode
@@ -246,13 +246,13 @@ def copy_remote(destination, host, path, rsync, dry_run):
 
 def main():
     parser = argparse.ArgumentParser(
-        prog="tscripts tscopy",
+        prog="tscripts tcopy",
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Examples
-  tscripts tscopy -n scr-node@scr-node-1.local:tscripts/
-  tscripts tscopy scr-node@scr-node-1.local:tscripts/
-  tscripts tscopy ../project-copy/
+  tscripts tcopy -n scr-node@scr-node-1.local:tscripts/
+  tscripts tcopy scr-node@scr-node-1.local:tscripts/
+  tscripts tcopy ../project-copy/
 
 In an SSH destination, put the remote username before @, the hostname after @,
 and the remote directory after the colon. Relative paths start in the remote
@@ -296,7 +296,7 @@ Git checkout to transfer its current branch's commits in a Git bundle.""",
         print("\nCopy cancelled.", file=sys.stderr)
         return 130
     except (OSError, subprocess.CalledProcessError) as error:
-        sys.exit(f"tscopy: {error}")
+        sys.exit(f"tcopy: {error}")
 
 
 if __name__ == "__main__":

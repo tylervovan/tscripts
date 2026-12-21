@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help scripts-push gitaddcommitpush tscopy aliases-update tscripts install-tscripts vscode-ssh neovim update-neovim nvimbinds commands vim cpp-tools kitty
+.PHONY: help scripts-push gitaddcommitpush tcopy aliases-update tscripts install-tscripts vscode-ssh neovim update-neovim nvimbinds commands vim cpp-tools kitty
 .NOTPARALLEL:
 
 ifeq ($(shell uname -s),Darwin)
@@ -17,7 +17,7 @@ help:
 	@printf '%s\n' \
 		'make scripts-push  Stage changes, commit with today’s date, and push' \
 		'tscripts gitaddcommitpush  Stage, date-commit, and push the current Git repo' \
-		'tscripts tscopy <destination>  Copy the current directory and its Git commits' \
+		'tscripts tcopy <destination>  Copy the current directory and its Git commits' \
 		'make aliases-update  Apply the shared Bash or Zsh aliases' \
 		'make install-tscripts  Set up the checkout, shortcuts, and shell completion' \
 		'make vscode-ssh  Install VS Code and enable SSH access' \
@@ -70,14 +70,14 @@ gitaddcommitpush: export TSCRIPTS_CALLER_DIRECTORY := $(value PWD)
 gitaddcommitpush:
 	./shell/git-add-commit-push.sh "$$TSCRIPTS_CALLER_DIRECTORY"
 
-tscopy: export TSCRIPTS_CALLER_DIRECTORY := $(value PWD)
-tscopy: export TSCRIPTS_COPY_DEST = $(DEST)
-tscopy:
+tcopy: export TSCRIPTS_CALLER_DIRECTORY := $(value PWD)
+tcopy: export TSCRIPTS_COPY_DEST = $(DEST)
+tcopy:
 	@cd -- "$${TSCRIPTS_CALLER_DIRECTORY:-$(CURDIR)}" && \
 		if [ -n "$$TSCRIPTS_COPY_DEST" ]; then \
-			python3 "$(CURDIR)/shell/tscopy.py" -- "$$TSCRIPTS_COPY_DEST"; \
+			python3 "$(CURDIR)/shell/tcopy.py" -- "$$TSCRIPTS_COPY_DEST"; \
 		else \
-			python3 "$(CURDIR)/shell/tscopy.py" --help; \
+			python3 "$(CURDIR)/shell/tcopy.py" --help; \
 		fi
 
 -include private/Makefile

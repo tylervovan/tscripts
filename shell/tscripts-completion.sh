@@ -15,9 +15,9 @@ _tscripts_run_checkout() {
     shift
     if [ "$#" -eq 1 ] && [ "$1" = . ]; then
         builtin cd -- "$checkout"
-    elif [ "$shortcut" = tscripts ] && [ "${1-}" = tscopy ]; then
+    elif [ "$shortcut" = tscripts ] && [ "${1-}" = tcopy ]; then
         shift
-        command python3 "$checkout/shell/tscopy.py" "$@"
+        command python3 "$checkout/shell/tcopy.py" "$@"
     elif [ "$shortcut" = nnode ] && [ -f "$checkout/.env" ]; then
         (
             set -a
@@ -101,8 +101,8 @@ _tscripts_register_completion() {
             compinit -D
         fi
         _tscripts_complete_zsh() {
-            if [[ "$words[1]" == tscripts && "$words[2]" == tscopy && $CURRENT -ge 3 ]]; then
-                _tscripts_tscopy_zsh
+            if [[ "$words[1]" == tscripts && "$words[2]" == tcopy && $CURRENT -ge 3 ]]; then
+                _tscripts_tcopy_zsh
                 return
             fi
             local target
@@ -116,13 +116,13 @@ _tscripts_register_completion() {
         for shortcut in tscripts nnode prover; do
             typeset -f "$shortcut" >/dev/null && compdef _tscripts_complete_zsh "$shortcut"
         done
-        _tscripts_tscopy_zsh() {
+        _tscripts_tcopy_zsh() {
             local target
             local -a targets
             targets=()
             while IFS= read -r target; do
                 targets+=("$target")
-            done < <(alias | python3 "$TYLER_SCRIPTS_ROOT/shell/tscopy.py" --complete="$PREFIX")
+            done < <(alias | python3 "$TYLER_SCRIPTS_ROOT/shell/tcopy.py" --complete="$PREFIX")
             if [[ "$PREFIX" == -* ]]; then
                 compadd -- "${targets[@]}"
             else
@@ -131,11 +131,11 @@ _tscripts_register_completion() {
         }
     elif [ -n "${BASH_VERSION-}" ]; then
         _tscripts_complete_bash() {
-            if [[ "$1" == tscripts && "${COMP_WORDS[1]-}" == tscopy && $COMP_CWORD -ge 2 ]]; then
+            if [[ "$1" == tscripts && "${COMP_WORDS[1]-}" == tcopy && $COMP_CWORD -ge 2 ]]; then
                 if type compopt >/dev/null 2>&1; then
                     compopt -o filenames -o nospace 2>/dev/null || :
                 fi
-                _tscripts_tscopy_bash "$@"
+                _tscripts_tcopy_bash "$@"
                 return
             fi
             local target prefix=$2
@@ -149,7 +149,7 @@ _tscripts_register_completion() {
         for shortcut in tscripts nnode prover; do
             declare -F "$shortcut" >/dev/null && complete -F _tscripts_complete_bash "$shortcut"
         done
-        _tscripts_tscopy_bash() {
+        _tscripts_tcopy_bash() {
             local target index=$COMP_CWORD word=${COMP_WORDS[COMP_CWORD]-} previous leading
             # Bash may split an SSH destination at @ or : before calling us.
             while (( index > 2 )); do
@@ -164,7 +164,7 @@ _tscripts_register_completion() {
             COMPREPLY=()
             while IFS= read -r target; do
                 COMPREPLY+=("${target#"$leading"}")
-            done < <(alias | python3 "$TYLER_SCRIPTS_ROOT/shell/tscopy.py" --complete="$word")
+            done < <(alias | python3 "$TYLER_SCRIPTS_ROOT/shell/tcopy.py" --complete="$word")
         }
     fi
     return 0
