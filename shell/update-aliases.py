@@ -101,6 +101,9 @@ def main():
         'if [ -r "$TYLER_SCRIPTS_ROOT/shell/aliases.sh" ]; then\n'
         '    . "$TYLER_SCRIPTS_ROOT/shell/aliases.sh"\n'
         "fi\n"
+        'if [ -r "$TYLER_SCRIPTS_ROOT/private/aliases.sh" ]; then\n'
+        '    . "$TYLER_SCRIPTS_ROOT/private/aliases.sh"\n'
+        "fi\n"
         'case "$(alias tscripts 2>/dev/null)" in' "\n"
         f"    *{previous_tscripts_alias}) unalias tscripts ;;\n"
         "esac\n"

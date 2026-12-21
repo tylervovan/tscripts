@@ -12,4 +12,4 @@ The first target installs Neovim with Homebrew. The second applies [Tyler’s co
 - `make vim` installs Homebrew Vim.
 - `make cpp-tools` installs CMake and Ninja and uses clangd and LLDB from the Apple Command Line Tools. Run `xcode-select --install` if those tools are missing.
 - `make kitty` installs Kitty if needed and applies the macOS profile.
-- `make vscode-ssh` installs VS Code if needed and enables macOS Remote Login. If the command requires additional permissions, enable Remote Login in **System Settings → General → Sharing**. [Apple Remote Login guide](https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac)
+- For VS Code and SSH, see [VS Code setup](../vscode-setup/README.md).

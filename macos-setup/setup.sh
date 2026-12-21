@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-    printf '%s\n' 'Usage: ./macos-setup/setup.sh {neovim|vim|cpp-tools|vscode-ssh}' >&2
+    printf '%s\n' 'Usage: ./macos-setup/setup.sh {neovim|vim|cpp-tools}' >&2
 }
 
 if [[ $(uname -s) != Darwin ]]; then
@@ -35,20 +35,6 @@ case "$1" in
             exit 1
         fi
         install_with_brew cmake ninja
-        ;;
-    vscode-ssh)
-        if [[ ! -d '/Applications/Visual Studio Code.app' &&
-              ! -d "$HOME/Applications/Visual Studio Code.app" ]]; then
-            install_with_brew --cask visual-studio-code
-        fi
-        if ! launchctl print system/com.openssh.sshd >/dev/null 2>&1; then
-            if ! sudo /usr/sbin/systemsetup -setremotelogin on ||
-                ! launchctl print system/com.openssh.sshd >/dev/null 2>&1; then
-                printf '%s\n' 'Enable Remote Login in System Settings > General > Sharing, then rerun make vscode-ssh.' >&2
-                exit 1
-            fi
-        fi
-        printf '%s\n' 'VS Code is installed and macOS Remote Login is enabled.'
         ;;
     *)
         usage

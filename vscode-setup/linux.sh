@@ -2,12 +2,12 @@
 set -euo pipefail
 
 if [[ ${1:-} == -h || ${1:-} == --help ]]; then
-    printf '%s\n' 'Usage: ./setup-vscode-ssh.sh' \
+    printf '%s\n' 'Usage: ./vscode-setup/linux.sh' \
         'Install VS Code and start OpenSSH Server on Debian or Ubuntu.'
     exit 0
 fi
 if (( $# != 0 )); then
-    printf '%s\n' 'Usage: ./setup-vscode-ssh.sh' >&2
+    printf '%s\n' 'Usage: ./vscode-setup/linux.sh' >&2
     exit 2
 fi
 

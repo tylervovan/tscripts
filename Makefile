@@ -6,11 +6,11 @@
 ifeq ($(shell uname -s),Darwin)
 EDITOR_SETUP := ./macos-setup/setup.sh
 CPP_SETUP := ./macos-setup/setup.sh cpp-tools
-VSCODE_SSH_SETUP := ./macos-setup/setup.sh vscode-ssh
+VSCODE_SSH_SETUP := ./vscode-setup/macos.sh
 else
 EDITOR_SETUP := ./linux-setup/setup-editor.sh
 CPP_SETUP := ./linux-setup/setup-cpp-tools.sh
-VSCODE_SSH_SETUP := ./linux-setup/setup-vscode-ssh.sh
+VSCODE_SSH_SETUP := ./vscode-setup/linux.sh
 endif
 
 help:
@@ -65,3 +65,5 @@ scripts-push:
 		git commit -m "$$(LC_ALL=C date '+%b %d %Y')"; \
 	fi
 	git push --set-upstream origin HEAD
+
+-include private/Makefile
